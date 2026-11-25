@@ -12,11 +12,21 @@ name:
   user,
   darwin ? false,
   wsl ? false,
+  dev ? false,
 }:
 
 let
+  # True if this is a nix-darwin system.
+  isDarwin = darwin;
+
   # True if this is a WSL system.
   isWSL = wsl;
+
+  # True if this is a native (non-WSL) Linux system.
+  isLinux = !darwin && !wsl;
+
+  # True if this system should get development tooling.
+  isDev = dev;
 
   # The config files for this system.
   machineConfig = ../machines/${name}.nix;
@@ -53,7 +63,13 @@ systemFunc {
       # Back up pre-existing unmanaged dotfiles instead of failing activation.
       home-manager.backupFileExtension = "hm-bak";
       home-manager.users.${user} = import userHMConfig {
-        inherit isWSL inputs;
+        inherit
+          isDarwin
+          isWSL
+          isLinux
+          isDev
+          inputs
+          ;
         currentSystemName = name;
       };
     }
@@ -64,7 +80,13 @@ systemFunc {
         currentSystem = system;
         currentSystemName = name;
         currentSystemUser = user;
-        inherit isWSL inputs;
+        inherit
+          isDarwin
+          isWSL
+          isLinux
+          isDev
+          inputs
+          ;
       };
     }
   ];

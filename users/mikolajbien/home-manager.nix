@@ -1,5 +1,8 @@
 {
+  isDarwin,
   isWSL,
+  isLinux,
+  isDev,
   inputs,
   currentSystemName,
   ...
@@ -12,10 +15,6 @@
   ...
 }:
 
-let
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  isLinux = pkgs.stdenv.hostPlatform.isLinux;
-in
 {
   home.stateVersion = "25.05";
 
@@ -33,7 +32,7 @@ in
     pkgs.zig
     pkgs.nixfmt
   ]
-  ++ (lib.optionals (isDarwin || isWSL) [
+  ++ (lib.optionals isDev [
     # Development tooling
     pkgs.devenv
     pkgs.fnm
@@ -53,7 +52,7 @@ in
     pkgs.mpv
     pkgs.watch
   ])
-  ++ (lib.optionals (isLinux && !isWSL) [
+  ++ (lib.optionals isLinux [
     pkgs.mpv
     pkgs.qbittorrent
     pkgs.ghostty

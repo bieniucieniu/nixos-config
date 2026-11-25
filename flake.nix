@@ -42,12 +42,14 @@
         system = "x86_64-linux";
         user = "mikolajbien";
         wsl = true;
+        dev = true;
       };
 
       darwinConfigurations.mac-mini = mkSystem "mac-mini" {
         system = "aarch64-darwin";
         user = "mikolajbien";
         darwin = true;
+        dev = true;
       };
     };
 }
