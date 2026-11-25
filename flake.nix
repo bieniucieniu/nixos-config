@@ -1,62 +1,53 @@
 {
-  description = "Example nix-darwin system flake";
+  description = "NixOS and nix-darwin systems by mikolajbien";
+
   inputs = {
+    # Primary nixpkgs repository used for all configurations.
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
-    # nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
-    # nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # NixOS on WSL
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    {
-      self,
-      nix-darwin,
-      nixpkgs,
-      home-manager,
-      # nixos-wsl,
-    }:
+    { nixpkgs, ... }@inputs:
     let
-      sharedConfiguration = ./configurations/shared.nix;
-      devConfiguration = ./configurations/dev.nix;
-      macConfiguration =
-        { pkgs, ... }:
-        import ./configurations/mac.nix {
+      # Overlays applied to every system.
+      overlays = [ ];
 
-          inherit self pkgs;
-        };
-      nixosConfiguration = ./configurations/nixos.nix;
-      # wslConfiguration = ./configurations/wsl.nix;
+      mkSystem = import ./lib/mksystem.nix {
+        inherit overlays nixpkgs inputs;
+      };
     in
     {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.thinkpad = mkSystem "thinkpad" {
         system = "x86_64-linux";
-        modules = [
-          ./hardware/thinkpad-configuration.nix
-          sharedConfiguration
-          nixosConfiguration
-        ];
+        user = "mikolajbien";
       };
 
-      darwinConfigurations."Mikolajs-Mac-mini" = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin"; # As specified in your mac config
-        modules = [
-          home-manager.darwinModules.home-manager
-          devConfiguration
-          sharedConfiguration
-          macConfiguration
-        ];
+      nixosConfigurations.wsl = mkSystem "wsl" {
+        system = "x86_64-linux";
+        user = "mikolajbien";
+        wsl = true;
       };
 
-      # Global Nix configuration settings, apply to both systems
-      nixConfig = {
-        experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
-        allow-unfree = true;
+      darwinConfigurations.mac-mini = mkSystem "mac-mini" {
+        system = "aarch64-darwin";
+        user = "mikolajbien";
+        darwin = true;
       };
     };
 }

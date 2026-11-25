@@ -1,6 +1,11 @@
-{ pkgs, ... }:
+{ pkgs, currentSystemUser, ... }:
 {
-  nixpkgs.config.allowUnfree = true;
+  imports = [ ./hardware/thinkpad.nix ];
+
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -55,26 +60,8 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
-  programs.fish.enable = true;
-  users.users.mikolajbien = {
-    isNormalUser = true;
-    description = "mikolajbien";
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-    ];
-    packages = with pkgs; [
-      kdePackages.kate
-    ];
-  };
-  environment.systemPackages = [
-    pkgs.mpv
-    pkgs.qbittorrent
-    pkgs.ghostty
-    pkgs.git
-    pkgs.google-chrome
-    pkgs.unzip
-  ];
 
-  system.stateVersion = "25.05"; # Or update to "25.05" if you truly mean that channel
+  users.users.${currentSystemUser}.extraGroups = [ "networkmanager" ];
+
+  system.stateVersion = "25.05";
 }
