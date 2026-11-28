@@ -20,6 +20,9 @@
       url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Declaratively installed Homebrew (for casks such as Whisky on darwin)
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
   outputs =

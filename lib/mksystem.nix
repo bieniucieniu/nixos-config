@@ -53,6 +53,9 @@ systemFunc {
   ++ optionals isWSL [
     inputs.nixos-wsl.nixosModules.wsl
   ]
+  ++ optionals isDarwin [
+    inputs.nix-homebrew.darwinModules.nix-homebrew
+  ]
   ++ [
     machineConfig
     userOSConfig
