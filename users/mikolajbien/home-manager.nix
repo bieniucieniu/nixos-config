@@ -37,8 +37,8 @@
     pkgs.devenv
     pkgs.fnm
     pkgs.go
-    pkgs.bun
     pkgs.biome
+    pkgs.claude-code
     pkgs.tree-sitter
     pkgs.nil
     pkgs.openapi-generator-cli
