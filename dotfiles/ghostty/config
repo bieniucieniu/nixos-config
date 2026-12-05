@@ -1,0 +1,9 @@
+font-family = "JetBrains Mono"
+font-size = 17
+
+theme = TokyoNight Night
+
+window-save-state = always
+
+shell-integration = fish
+

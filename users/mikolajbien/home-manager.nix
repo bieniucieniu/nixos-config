@@ -15,6 +15,12 @@
   ...
 }:
 
+let
+  # Location of this repo on every machine. Dotfiles are symlinked out of the
+  # store so they stay writable and edits apply without a rebuild.
+  dotfilesDir = "${config.home.homeDirectory}/nixos-config/dotfiles";
+  link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
+in
 {
   home.stateVersion = "25.05";
 
@@ -31,6 +37,10 @@
     pkgs.zoxide
     pkgs.zig
     pkgs.nixfmt
+    # Plain neovim: programs.neovim would generate nvim/init.lua and clash
+    # with the symlinked dotfiles/nvim.
+    pkgs.neovim
+    pkgs.tailscale
   ]
   ++ (lib.optionals isDev [
     # Development tooling
@@ -69,11 +79,34 @@
     EDITOR = "nvim";
   };
 
+  # Plain config files from ./dotfiles (also usable without nix: `make dotfiles`).
+  xdg.configFile."nvim".source = link "nvim";
+  xdg.configFile."ghostty".source = link "ghostty";
+
+  # fish: home-manager owns config.fish (integrations), so link the subdirs and
+  # source the user config.fish from it.
+  xdg.configFile."fish/conf.d".source = link "fish/conf.d";
+  xdg.configFile."fish/functions".source = link "fish/functions";
+
+  # fish completions are not kept in the repo: generate them on every switch
+  # for whichever CLIs are installed.
+  home.activation.fishCompletions = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    dir="${config.xdg.configHome}/fish/completions"
+    # Older generations linked this dir into the repo; make it a real dir.
+    if [ -L "$dir" ]; then run rm "$dir"; fi
+    run ${pkgs.bash}/bin/bash ${../../scripts/gen-fish-completions.sh} "$dir"
+  '';
+
   #---------------------------------------------------------------------
   # Programs
   #---------------------------------------------------------------------
 
-  programs.fish.enable = true;
+  programs.fish = {
+    enable = true;
+    shellInit = ''
+      source ${dotfilesDir}/fish/config.fish
+    '';
+  };
 
   programs.git.enable = true;
 
@@ -82,12 +115,5 @@
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
-  };
-
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    withRuby = false;
-    withPython3 = false;
   };
 }
