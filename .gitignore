@@ -1,1 +1,19 @@
+# macOS
 .DS_Store
+
+# nix build output
+result
+result-*
+
+# fish: universal variables are machine-local state written by fish
+/dotfiles/fish/fish_variables
+
+# nvim
+/dotfiles/nvim/tags
+/dotfiles/nvim/test.sh
+/dotfiles/nvim/.luarc.json
+/dotfiles/nvim/spell/
+# lazy-lock.json is tracked on purpose (pins plugin versions)
+
+# fish completions are generated (scripts/gen-fish-completions.sh)
+/dotfiles/fish/completions/

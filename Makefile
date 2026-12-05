@@ -18,3 +18,10 @@ ifeq ($(UNAME), Darwin)
 else
 	sudo nixos-rebuild test --flake ".#$(NIXNAME)"
 endif
+
+# Symlink ./dotfiles into ~/.config without nix (home-manager does this itself).
+.PHONY: dotfiles
+dotfiles:
+	mkdir -p $(HOME)/.config
+	for d in nvim fish ghostty; do ln -sfn "$(CURDIR)/dotfiles/$$d" "$(HOME)/.config/$$d"; done
+	./scripts/gen-fish-completions.sh "$(CURDIR)/dotfiles/fish/completions"
