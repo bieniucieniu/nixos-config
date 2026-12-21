@@ -79,9 +79,13 @@ in
     EDITOR = "nvim";
   };
 
-  # Plain config files from ./dotfiles (also usable without nix: `make dotfiles`).
+  # Plain config files from ./dotfiles.
   xdg.configFile."nvim".source = link "nvim";
   xdg.configFile."ghostty".source = link "ghostty";
+
+  # Claude Code global instructions. Only this file is managed: Claude writes
+  # its own state elsewhere in ~/.claude.
+  home.file.".claude/CLAUDE.md" = lib.mkIf isDev { source = link "claude/CLAUDE.md"; };
 
   # fish: home-manager owns config.fish (integrations), so link the subdirs and
   # source the user config.fish from it.
