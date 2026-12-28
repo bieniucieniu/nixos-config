@@ -48,7 +48,8 @@ in
     pkgs.fnm
     pkgs.go
     pkgs.biome
-    pkgs.claude-code
+    # pkgs.claude-code
+    pkgs.nodejs_26
     pkgs.tree-sitter
     pkgs.nil
     pkgs.openapi-generator-cli
